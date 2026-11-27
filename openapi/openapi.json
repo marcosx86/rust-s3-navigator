@@ -260,6 +260,48 @@
         }
       }
     },
+    "/api/v1/profiles/{profile_id}/buckets": {
+      "get": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "List buckets visible to a profile, falling back to `default_bucket` when `ListBuckets` is denied.",
+        "operationId": "list_buckets",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Accessible buckets or single-bucket fallback",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BucketListResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profiles/{profile_id}/buckets/{bucket}/acl": {
       "get": {
         "tags": [
@@ -321,6 +363,1199 @@
           },
           "404": {
             "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/folders": {
+      "post": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Create a folder marker (`<effective_prefix><name>/`).",
+        "operationId": "create_folder",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFolderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Folder marker created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateFolderResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid folder name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/multipart/initiate": {
+      "post": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Initiate a multipart upload (`?key=...`).",
+        "operationId": "initiate_multipart",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultipartInitiateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Multipart upload initiated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultipartInitiateResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/multipart/{upload_id}": {
+      "delete": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Abort a multipart upload (`?key=...`).",
+        "operationId": "abort_multipart",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "upload_id",
+            "in": "path",
+            "description": "Multipart upload ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Multipart upload aborted"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/multipart/{upload_id}/complete": {
+      "post": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Complete a multipart upload (`?key=...`).",
+        "operationId": "complete_multipart",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "upload_id",
+            "in": "path",
+            "description": "Multipart upload ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultipartCompleteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Multipart upload completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultipartCompleteResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/multipart/{upload_id}/parts/{part_number}": {
+      "put": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Upload one multipart part (`?key=...`).",
+        "operationId": "upload_multipart_part",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "upload_id",
+            "in": "path",
+            "description": "Multipart upload ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "part_number",
+            "in": "path",
+            "description": "1-based part number",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Part uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultipartPartResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/object": {
+      "put": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Upload an object (`PUT .../object?key=...`) streaming the body directly to S3.",
+        "operationId": "upload_object",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Object uploaded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadObjectResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Delete a single object (`?key=...`).",
+        "operationId": "delete_object",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Object deleted"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/object/download": {
+      "get": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Download an object as an attachment with optional HTTP `Range` support (`?key=...`).",
+        "operationId": "download_object",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full object download stream"
+          },
+          "206": {
+            "description": "Partial content stream"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Range not satisfiable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/object/metadata": {
+      "get": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Retrieve object `HeadObject` metadata (`?key=...`).",
+        "operationId": "get_object_metadata",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Object metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectMetadataResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/object/presign": {
+      "post": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Generate a time-limited presigned GET or PUT URL for an object.",
+        "operationId": "presign_object",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Presigned URL generated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied or anonymous profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/object/tags": {
+      "get": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Read object tags (`?key=...`).",
+        "operationId": "get_object_tags",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Object tag set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectTagsPayload"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Replace object tags (`?key=...`).",
+        "operationId": "put_object_tags",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectTagsPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Object tags updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectTagsPayload"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid tag limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/objects": {
+      "get": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Paginated Google Picasa-style listing of folders and objects under a prefix.",
+        "operationId": "list_objects",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortField"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortOrder"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "media_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/MediaFilter"
+            }
+          },
+          {
+            "name": "include_folders",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated folder/object listing with effective permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectListResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/objects/copy": {
+      "post": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Copy an object cleanly within or across buckets.",
+        "operationId": "copy_object",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Destination bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyObjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Object copied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectMutationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Destination already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/objects/delete-batch": {
+      "post": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Batch delete explicit keys or recursively delete a confirmed prefix.",
+        "operationId": "delete_batch",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteBatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Batch delete result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteBatchResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Missing confirmation or invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/objects/move": {
+      "post": {
+        "tags": [
+          "navigation"
+        ],
+        "summary": "Move or rename an object (copy -> verify destination -> delete source).",
+        "operationId": "move_object",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveObjectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Object moved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectMutationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Destination already exists",
             "content": {
               "application/json": {
                 "schema": {
@@ -914,6 +2149,99 @@
           }
         }
       },
+      "BatchDeleteError": {
+        "type": "object",
+        "description": "Per-key failure returned by S3 `DeleteObjects`.",
+        "required": [
+          "key",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "BreadcrumbItem": {
+        "type": "object",
+        "description": "Breadcrumb trail segment inside a bucket.",
+        "required": [
+          "label",
+          "prefix"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          }
+        }
+      },
+      "BucketEntry": {
+        "type": "object",
+        "description": "Bucket entry returned by `GET /api/v1/profiles/{profile_id}/buckets`.",
+        "required": [
+          "name",
+          "access"
+        ],
+        "properties": {
+          "access": {
+            "type": "string",
+            "description": "`\"listed\"` when returned from `ListBuckets`, `\"direct_configured\"` on `default_bucket` fallback."
+          },
+          "creation_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "BucketListResponse": {
+        "type": "object",
+        "description": "Bucket list payload with graceful single-bucket fallback status.",
+        "required": [
+          "profile_id",
+          "source",
+          "list_buckets_denied",
+          "buckets"
+        ],
+        "properties": {
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BucketEntry"
+            }
+          },
+          "list_buckets_denied": {
+            "type": "boolean"
+          },
+          "profile_id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "warning": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "BucketPermissionReport": {
         "type": "object",
         "description": "Full bucket + prefix/object effective capability report.",
@@ -1104,6 +2432,23 @@
           "when_supported"
         ]
       },
+      "CompletedPartInput": {
+        "type": "object",
+        "description": "Completed part descriptor supplied to `POST .../multipart/{upload_id}/complete`.",
+        "required": [
+          "part_number",
+          "etag"
+        ],
+        "properties": {
+          "etag": {
+            "type": "string"
+          },
+          "part_number": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ConfigSource": {
         "type": "string",
         "description": "Precedence source for a resolved configuration value or profile override.",
@@ -1114,6 +2459,65 @@
           "config_file",
           "default"
         ]
+      },
+      "CopyObjectRequest": {
+        "type": "object",
+        "description": "Request body for `POST .../objects/copy`.",
+        "required": [
+          "source_key",
+          "destination_key"
+        ],
+        "properties": {
+          "destination_key": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "source_bucket": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_key": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateFolderRequest": {
+        "type": "object",
+        "description": "Request body for `POST .../folders`.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CreateFolderResponse": {
+        "type": "object",
+        "description": "Response for `POST .../folders`.",
+        "required": [
+          "key",
+          "effective_prefix"
+        ],
+        "properties": {
+          "effective_prefix": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          }
+        }
       },
       "CreateProfileRequest": {
         "type": "object",
@@ -1219,6 +2623,51 @@
           }
         }
       },
+      "DeleteBatchRequest": {
+        "type": "object",
+        "description": "Request body for `POST .../objects/delete-batch`.",
+        "properties": {
+          "confirm_prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recursive_prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DeleteBatchResponse": {
+        "type": "object",
+        "description": "Result of `POST .../objects/delete-batch`.",
+        "required": [
+          "deleted"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchDeleteError"
+            }
+          }
+        }
+      },
       "ErrorBody": {
         "type": "object",
         "description": "Detailed body nested inside [`ErrorEnvelope`].",
@@ -1308,6 +2757,394 @@
           }
         }
       },
+      "MediaFilter": {
+        "type": "string",
+        "description": "Filter value accepted by `media_type` on object listings.",
+        "enum": [
+          "all",
+          "image",
+          "video",
+          "audio",
+          "other"
+        ]
+      },
+      "MediaKind": {
+        "type": "string",
+        "description": "High-level media classification used by gallery views and filters.",
+        "enum": [
+          "folder",
+          "image",
+          "video",
+          "audio",
+          "other"
+        ]
+      },
+      "MoveObjectRequest": {
+        "type": "object",
+        "description": "Request body for `POST .../objects/move`.",
+        "required": [
+          "source_key",
+          "destination_key"
+        ],
+        "properties": {
+          "destination_key": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "source_key": {
+            "type": "string"
+          }
+        }
+      },
+      "MultipartCompleteRequest": {
+        "type": "object",
+        "description": "Request body for `POST .../multipart/{upload_id}/complete`.",
+        "required": [
+          "parts"
+        ],
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompletedPartInput"
+            }
+          }
+        }
+      },
+      "MultipartCompleteResponse": {
+        "type": "object",
+        "description": "Response for `POST .../multipart/{upload_id}/complete`.",
+        "required": [
+          "bucket",
+          "key"
+        ],
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "etag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "version_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "MultipartInitiateRequest": {
+        "type": "object",
+        "description": "Request body for `POST .../multipart/initiate`.",
+        "properties": {
+          "content_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user_metadata": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MultipartInitiateResponse": {
+        "type": "object",
+        "description": "Response for `POST .../multipart/initiate`.",
+        "required": [
+          "upload_id",
+          "key",
+          "min_part_size_bytes"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "min_part_size_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "upload_id": {
+            "type": "string"
+          }
+        }
+      },
+      "MultipartPartResponse": {
+        "type": "object",
+        "description": "Response for `PUT .../multipart/{upload_id}/parts/{part_number}`.",
+        "required": [
+          "part_number",
+          "etag"
+        ],
+        "properties": {
+          "etag": {
+            "type": "string"
+          },
+          "part_number": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "NavItem": {
+        "type": "object",
+        "description": "Folder or object entry in a Picasa paginated listing.",
+        "required": [
+          "kind",
+          "key",
+          "name",
+          "size",
+          "media_kind"
+        ],
+        "properties": {
+          "content_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "etag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NavItemKind"
+          },
+          "last_modified": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "media_kind": {
+            "$ref": "#/components/schemas/MediaKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "storage_class": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "NavItemKind": {
+        "type": "string",
+        "description": "Kind of entry in a prefix listing.",
+        "enum": [
+          "folder",
+          "object"
+        ]
+      },
+      "ObjectListResponse": {
+        "type": "object",
+        "description": "Paginated folder + object response paired with single-trip effective permissions.",
+        "required": [
+          "bucket",
+          "prefix",
+          "effective_prefix",
+          "breadcrumbs",
+          "items",
+          "pagination",
+          "effective_permissions"
+        ],
+        "properties": {
+          "breadcrumbs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreadcrumbItem"
+            }
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "effective_permissions": {
+            "$ref": "#/components/schemas/BucketPermissionReport"
+          },
+          "effective_prefix": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NavItem"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PicasaPagination"
+          },
+          "prefix": {
+            "type": "string"
+          }
+        }
+      },
+      "ObjectMetadataResponse": {
+        "type": "object",
+        "description": "Detailed `HeadObject` metadata payload.",
+        "required": [
+          "bucket",
+          "key",
+          "size",
+          "media_kind"
+        ],
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "cache_control": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "etag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "last_modified": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "media_kind": {
+            "$ref": "#/components/schemas/MediaKind"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "storage_class": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user_metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "version_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ObjectMutationResponse": {
+        "type": "object",
+        "description": "Response for copy/move operations.",
+        "required": [
+          "bucket",
+          "destination_key"
+        ],
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "destination_key": {
+            "type": "string"
+          },
+          "etag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ObjectTag": {
+        "type": "object",
+        "description": "Single S3 object tag key/value pair.",
+        "required": [
+          "key",
+          "value"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "ObjectTagsPayload": {
+        "type": "object",
+        "description": "Payload for `GET/PUT .../object/tags`.",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObjectTag"
+            }
+          }
+        }
+      },
+      "PaginationMode": {
+        "type": "string",
+        "description": "Execution mode of the hybrid Picasa paginator.",
+        "enum": [
+          "indexed",
+          "bookmarked"
+        ]
+      },
       "PermissionProbeRequest": {
         "type": "object",
         "description": "Request payload for `POST .../permissions/probe`.",
@@ -1342,6 +3179,146 @@
           "list-only",
           "restricted"
         ]
+      },
+      "PicasaPagination": {
+        "type": "object",
+        "description": "Picasa-style numbered pagination metadata (`None` entries represent ellipsis).",
+        "required": [
+          "page",
+          "per_page",
+          "total_pages",
+          "has_prev",
+          "has_next",
+          "mode",
+          "truncated",
+          "pages"
+        ],
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "has_prev": {
+            "type": "boolean"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/PaginationMode"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          "per_page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "total_folders": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "total_items": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "total_objects": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "total_pages": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "warning": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PresignMethod": {
+        "type": "string",
+        "description": "Allowed HTTP methods for presigned URL generation.",
+        "enum": [
+          "GET",
+          "PUT"
+        ]
+      },
+      "PresignRequest": {
+        "type": "object",
+        "description": "Request body for `POST .../object/presign`.",
+        "required": [
+          "key",
+          "method"
+        ],
+        "properties": {
+          "expires_in_secs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
+          "key": {
+            "type": "string"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PresignMethod"
+          }
+        }
+      },
+      "PresignResponse": {
+        "type": "object",
+        "description": "Response for `POST .../object/presign`.",
+        "required": [
+          "url",
+          "method",
+          "expires_in_secs",
+          "expires_at"
+        ],
+        "properties": {
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_in_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "method": {
+            "$ref": "#/components/schemas/PresignMethod"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
       },
       "ProfileListResponse": {
         "type": "object",
@@ -1664,6 +3641,24 @@
           }
         }
       },
+      "SortField": {
+        "type": "string",
+        "description": "Sort field for object/folder listings.",
+        "enum": [
+          "name",
+          "size",
+          "last_modified",
+          "type"
+        ]
+      },
+      "SortOrder": {
+        "type": "string",
+        "description": "Sort direction.",
+        "enum": [
+          "asc",
+          "desc"
+        ]
+      },
       "SystemCapabilitiesResponse": {
         "type": "object",
         "description": "Runtime capabilities exposed by `GET /api/v1/system/capabilities` for UI feature gating.",
@@ -1825,6 +3820,42 @@
             ]
           }
         }
+      },
+      "UploadObjectResponse": {
+        "type": "object",
+        "description": "Response for single-part `PUT .../object`.",
+        "required": [
+          "bucket",
+          "key"
+        ],
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "etag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "size": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
+          "version_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       }
     }
   },
@@ -1840,6 +3871,10 @@
     {
       "name": "permissions",
       "description": "Multi-layer S3 permission evaluation, policy, and ACL inspection"
+    },
+    {
+      "name": "navigation",
+      "description": "Bucket/prefix navigation, Google Picasa pagination, and permission-gated object operations"
     }
   ]
 }

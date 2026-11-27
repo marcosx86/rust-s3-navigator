@@ -12,6 +12,15 @@ use crate::config::{
     ProfileResponse, ProfileSource, ProfileTestResult, UpdateProfileRequest,
 };
 use crate::error::{AppError, ErrorBody, ErrorCode, ErrorEnvelope};
+use crate::navigation::{
+    BatchDeleteError, BreadcrumbItem, BucketEntry, BucketListResponse, CompletedPartInput,
+    CopyObjectRequest, CreateFolderRequest, CreateFolderResponse, DeleteBatchRequest,
+    DeleteBatchResponse, MediaFilter, MediaKind, MoveObjectRequest, MultipartCompleteRequest,
+    MultipartCompleteResponse, MultipartInitiateRequest, MultipartInitiateResponse,
+    MultipartPartResponse, NavItem, NavItemKind, ObjectListResponse, ObjectMetadataResponse,
+    ObjectMutationResponse, ObjectTag, ObjectTagsPayload, PaginationMode, PicasaPagination,
+    PresignMethod, PresignRequest, PresignResponse, SortField, SortOrder, UploadObjectResponse,
+};
 use crate::permissions::{
     AclGrantInfo, AclResponse, BucketPermissionReport, BucketPolicyResponse, CapabilityDecision,
     CapabilityKey, CapabilitySource, CapabilityStatus, PermissionProbeRequest,
@@ -29,7 +38,8 @@ use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse
     tags(
         (name = "system", description = "Health, readiness, and runtime capabilities"),
         (name = "profiles", description = "S3 connection profiles and atomic config.toml persistence"),
-        (name = "permissions", description = "Multi-layer S3 permission evaluation, policy, and ACL inspection")
+        (name = "permissions", description = "Multi-layer S3 permission evaluation, policy, and ACL inspection"),
+        (name = "navigation", description = "Bucket/prefix navigation, Google Picasa pagination, and permission-gated object operations")
     ),
     components(schemas(
         ErrorCode,
@@ -58,7 +68,40 @@ use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse
         PublicAccessBlockInfo,
         BucketPolicyResponse,
         AclGrantInfo,
-        AclResponse
+        AclResponse,
+        BucketEntry,
+        BucketListResponse,
+        NavItemKind,
+        MediaKind,
+        MediaFilter,
+        SortField,
+        SortOrder,
+        PaginationMode,
+        BreadcrumbItem,
+        NavItem,
+        PicasaPagination,
+        ObjectListResponse,
+        CreateFolderRequest,
+        CreateFolderResponse,
+        ObjectMetadataResponse,
+        UploadObjectResponse,
+        MultipartInitiateRequest,
+        MultipartInitiateResponse,
+        MultipartPartResponse,
+        CompletedPartInput,
+        MultipartCompleteRequest,
+        MultipartCompleteResponse,
+        CopyObjectRequest,
+        MoveObjectRequest,
+        ObjectMutationResponse,
+        DeleteBatchRequest,
+        BatchDeleteError,
+        DeleteBatchResponse,
+        ObjectTag,
+        ObjectTagsPayload,
+        PresignMethod,
+        PresignRequest,
+        PresignResponse
     ))
 )]
 pub struct ApiDoc;
@@ -233,6 +276,27 @@ pub fn openapi_router() -> OpenApiRouter<AppState> {
         .routes(routes!(
             crate::permissions::routes::get_bucket_or_object_acl
         ))
+        .routes(routes!(crate::navigation::routes::list_buckets))
+        .routes(routes!(crate::navigation::routes::list_objects))
+        .routes(routes!(crate::navigation::routes::create_folder))
+        .routes(routes!(crate::navigation::routes::get_object_metadata))
+        .routes(routes!(crate::navigation::routes::download_object))
+        .routes(routes!(
+            crate::navigation::routes::upload_object,
+            crate::navigation::routes::delete_object
+        ))
+        .routes(routes!(crate::navigation::routes::initiate_multipart))
+        .routes(routes!(crate::navigation::routes::upload_multipart_part))
+        .routes(routes!(crate::navigation::routes::complete_multipart))
+        .routes(routes!(crate::navigation::routes::abort_multipart))
+        .routes(routes!(crate::navigation::routes::copy_object))
+        .routes(routes!(crate::navigation::routes::move_object))
+        .routes(routes!(crate::navigation::routes::delete_batch))
+        .routes(routes!(
+            crate::navigation::routes::get_object_tags,
+            crate::navigation::routes::put_object_tags
+        ))
+        .routes(routes!(crate::navigation::routes::presign_object))
 }
 
 /// Generates the formatted OpenAPI 3.1 JSON string without booting the server.

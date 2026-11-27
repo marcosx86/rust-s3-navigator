@@ -158,6 +158,22 @@ impl AppError {
             .with_resource(resource)
     }
 
+    pub fn s3_not_found(resource: impl Into<String>, message: impl Into<String>) -> Self {
+        Self::new(StatusCode::NOT_FOUND, ErrorCode::S3NotFound, message).with_resource(resource)
+    }
+
+    pub fn s3_conflict(resource: impl Into<String>, message: impl Into<String>) -> Self {
+        Self::new(StatusCode::CONFLICT, ErrorCode::S3Conflict, message).with_resource(resource)
+    }
+
+    pub fn s3_invalid_range(message: impl Into<String>) -> Self {
+        Self::new(
+            StatusCode::RANGE_NOT_SATISFIABLE,
+            ErrorCode::S3InvalidRange,
+            message,
+        )
+    }
+
     pub fn s3_timeout(message: impl Into<String>) -> Self {
         Self::new(StatusCode::GATEWAY_TIMEOUT, ErrorCode::S3Timeout, message)
     }
