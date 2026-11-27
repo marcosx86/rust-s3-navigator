@@ -260,6 +260,291 @@
         }
       }
     },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/acl": {
+      "get": {
+        "tags": [
+          "permissions"
+        ],
+        "summary": "Inspect bucket or object ACL grants (when supported and permitted).",
+        "operationId": "get_bucket_or_object_acl",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Target bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Parsed ACL grants or unsupported status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AclResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/permissions": {
+      "get": {
+        "tags": [
+          "permissions"
+        ],
+        "summary": "Evaluate effective bucket, prefix, and object capabilities using Layers 1 & 2.",
+        "operationId": "get_bucket_permissions",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Target bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Effective bucket/prefix capability matrix",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BucketPermissionReport"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied (e.g., outside root_prefix)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/permissions/probe": {
+      "post": {
+        "tags": [
+          "permissions"
+        ],
+        "summary": "Explicitly re-evaluate permissions with optional safe multipart write probe (Layer 3).",
+        "operationId": "probe_bucket_permissions",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Target bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermissionProbeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Refreshed bucket capability matrix",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BucketPermissionReport"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied (e.g., outside root_prefix)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/policy": {
+      "get": {
+        "tags": [
+          "permissions"
+        ],
+        "summary": "Inspect raw IAM bucket policy and public-access status (read-only).",
+        "operationId": "get_bucket_policy",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Target bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bucket policy inspection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BucketPolicyResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profiles/{profile_id}/default": {
       "post": {
         "tags": [
@@ -284,6 +569,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/permissions": {
+      "get": {
+        "tags": [
+          "permissions"
+        ],
+        "summary": "Evaluate service-level capabilities (`list_buckets`, `create_bucket`) for a profile.",
+        "operationId": "get_service_permissions",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Service-level permission report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicePermissionReport"
                 }
               }
             }
@@ -418,6 +753,72 @@
   },
   "components": {
     "schemas": {
+      "AclGrantInfo": {
+        "type": "object",
+        "description": "Single parsed S3 ACL grant entry.",
+        "required": [
+          "grantee_type",
+          "grantee",
+          "permission"
+        ],
+        "properties": {
+          "grantee": {
+            "type": "string"
+          },
+          "grantee_type": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          }
+        }
+      },
+      "AclResponse": {
+        "type": "object",
+        "description": "Response for `GET .../buckets/{bucket}/acl`.",
+        "required": [
+          "bucket",
+          "supported"
+        ],
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "grants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AclGrantInfo"
+            }
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner_display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "supported": {
+            "type": "boolean"
+          }
+        }
+      },
       "AdhocTestProfileRequest": {
         "type": "object",
         "description": "Request payload for testing unsaved connection settings before saving.",
@@ -512,6 +913,188 @@
             ]
           }
         }
+      },
+      "BucketPermissionReport": {
+        "type": "object",
+        "description": "Full bucket + prefix/object effective capability report.",
+        "required": [
+          "profile_id",
+          "bucket",
+          "prefix",
+          "effective_prefix",
+          "summary_badge",
+          "capabilities",
+          "policy_evaluated",
+          "acl_evaluated",
+          "write_probe_executed",
+          "evaluated_at"
+        ],
+        "properties": {
+          "acl_evaluated": {
+            "type": "boolean"
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CapabilityDecision"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "effective_prefix": {
+            "type": "string"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "policy_evaluated": {
+            "type": "boolean"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "profile_id": {
+            "type": "string"
+          },
+          "summary_badge": {
+            "$ref": "#/components/schemas/PermissionSummaryBadge"
+          },
+          "write_probe_executed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BucketPolicyResponse": {
+        "type": "object",
+        "description": "Response for `GET .../buckets/{bucket}/policy`.",
+        "required": [
+          "bucket",
+          "has_policy"
+        ],
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "error_if_denied": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "has_policy": {
+            "type": "boolean"
+          },
+          "is_public": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "public_access_block": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublicAccessBlockInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "raw_json": {}
+        }
+      },
+      "CapabilityDecision": {
+        "type": "object",
+        "description": "Decision entry returned for each capability in permission reports.",
+        "required": [
+          "status",
+          "source",
+          "reason",
+          "s3_actions",
+          "checked_at"
+        ],
+        "properties": {
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "s3_actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "$ref": "#/components/schemas/CapabilitySource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CapabilityStatus"
+          }
+        }
+      },
+      "CapabilityKey": {
+        "type": "string",
+        "description": "Complete capability taxonomy tracked across service, bucket, and prefix/object scopes.",
+        "enum": [
+          "list_buckets",
+          "create_bucket",
+          "head_bucket",
+          "list_objects",
+          "get_bucket_location",
+          "get_bucket_versioning",
+          "get_bucket_policy",
+          "get_bucket_acl",
+          "get_bucket_cors",
+          "list_multipart_uploads",
+          "read_object",
+          "read_object_tags",
+          "read_object_acl",
+          "presign_get",
+          "write_object",
+          "write_object_tags",
+          "delete_object",
+          "abort_multipart_upload",
+          "copy_object",
+          "rename_or_move",
+          "presign_put"
+        ]
+      },
+      "CapabilitySource": {
+        "type": "string",
+        "description": "Origin that produced a [`CapabilityDecision`].",
+        "enum": [
+          "policy",
+          "acl",
+          "probe",
+          "write_probe",
+          "derived",
+          "observed_error",
+          "default_anonymous"
+        ]
+      },
+      "CapabilityStatus": {
+        "type": "string",
+        "description": "Effective authorization outcome for a capability.",
+        "enum": [
+          "allowed",
+          "denied",
+          "unknown",
+          "unsupported"
+        ]
       },
       "ChecksumMode": {
         "type": "string",
@@ -724,6 +1307,41 @@
             "type": "string"
           }
         }
+      },
+      "PermissionProbeRequest": {
+        "type": "object",
+        "description": "Request payload for `POST .../permissions/probe`.",
+        "properties": {
+          "force_refresh": {
+            "type": "boolean"
+          },
+          "include_write_probe": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PermissionSummaryBadge": {
+        "type": "string",
+        "description": "Summary badge classification for a bucket/prefix capability matrix.",
+        "enum": [
+          "read-write",
+          "read-only",
+          "write-only",
+          "list-only",
+          "restricted"
+        ]
       },
       "ProfileListResponse": {
         "type": "object",
@@ -945,6 +1563,30 @@
           }
         }
       },
+      "PublicAccessBlockInfo": {
+        "type": "object",
+        "description": "Public Access Block flags attached to a bucket, when supported and readable.",
+        "required": [
+          "block_public_acls",
+          "ignore_public_acls",
+          "block_public_policy",
+          "restrict_public_buckets"
+        ],
+        "properties": {
+          "block_public_acls": {
+            "type": "boolean"
+          },
+          "block_public_policy": {
+            "type": "boolean"
+          },
+          "ignore_public_acls": {
+            "type": "boolean"
+          },
+          "restrict_public_buckets": {
+            "type": "boolean"
+          }
+        }
+      },
       "ReadyResponse": {
         "type": "object",
         "description": "Response returned by `GET /readyz`.",
@@ -981,6 +1623,43 @@
             "type": "string"
           },
           "version": {
+            "type": "string"
+          }
+        }
+      },
+      "ServicePermissionReport": {
+        "type": "object",
+        "description": "Service-level permission evaluation report (`GET /api/v1/profiles/{profile_id}/permissions`).",
+        "required": [
+          "profile_id",
+          "anonymous",
+          "capabilities",
+          "evaluated_at"
+        ],
+        "properties": {
+          "anonymous": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CapabilityDecision"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "profile_id": {
             "type": "string"
           }
         }
@@ -1157,6 +1836,10 @@
     {
       "name": "profiles",
       "description": "S3 connection profiles and atomic config.toml persistence"
+    },
+    {
+      "name": "permissions",
+      "description": "Multi-layer S3 permission evaluation, policy, and ACL inspection"
     }
   ]
 }

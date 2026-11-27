@@ -1,6 +1,7 @@
 pub mod api;
 pub mod config;
 pub mod error;
+pub mod permissions;
 pub mod s3;
 pub mod telemetry;
 
@@ -9,6 +10,7 @@ use std::sync::Arc;
 use axum::Router;
 
 use crate::config::{ConfigStore, LoadedConfig};
+use crate::permissions::PermissionEngine;
 use crate::s3::S3ClientFactory;
 
 /// Shared application state injected into Axum handlers.
@@ -16,14 +18,23 @@ use crate::s3::S3ClientFactory;
 pub struct AppState {
     pub config: Arc<ConfigStore>,
     pub s3: Arc<S3ClientFactory>,
+    pub permissions: Arc<PermissionEngine>,
 }
 
 impl AppState {
     pub fn from_loaded(loaded: LoadedConfig) -> Self {
         let security = loaded.global.security.clone();
         let store = Arc::new(ConfigStore::from_loaded(loaded));
-        let s3 = Arc::new(S3ClientFactory::new(security));
-        Self { config: store, s3 }
+        let s3 = Arc::new(S3ClientFactory::new(security.clone()));
+        let permissions = Arc::new(PermissionEngine::new(
+            s3.clone(),
+            security.permissions_ttl_secs,
+        ));
+        Self {
+            config: store,
+            s3,
+            permissions,
+        }
     }
 }
 

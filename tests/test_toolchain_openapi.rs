@@ -38,6 +38,11 @@ fn test_openapi_export_contract() {
         "/api/v1/profiles/{profile_id}/default",
         "/api/v1/profiles/{profile_id}/test",
         "/api/v1/profiles/test-adhoc",
+        "/api/v1/profiles/{profile_id}/permissions",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/permissions",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/permissions/probe",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/policy",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/acl",
     ] {
         assert!(
             paths.contains_key(expected),

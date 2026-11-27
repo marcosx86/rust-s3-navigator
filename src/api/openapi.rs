@@ -12,6 +12,11 @@ use crate::config::{
     ProfileResponse, ProfileSource, ProfileTestResult, UpdateProfileRequest,
 };
 use crate::error::{AppError, ErrorBody, ErrorCode, ErrorEnvelope};
+use crate::permissions::{
+    AclGrantInfo, AclResponse, BucketPermissionReport, BucketPolicyResponse, CapabilityDecision,
+    CapabilityKey, CapabilitySource, CapabilityStatus, PermissionProbeRequest,
+    PermissionSummaryBadge, PublicAccessBlockInfo, ServicePermissionReport,
+};
 use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse};
 
 #[derive(OpenApi)]
@@ -23,7 +28,8 @@ use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse
     ),
     tags(
         (name = "system", description = "Health, readiness, and runtime capabilities"),
-        (name = "profiles", description = "S3 connection profiles and atomic config.toml persistence")
+        (name = "profiles", description = "S3 connection profiles and atomic config.toml persistence"),
+        (name = "permissions", description = "Multi-layer S3 permission evaluation, policy, and ACL inspection")
     ),
     components(schemas(
         ErrorCode,
@@ -40,7 +46,19 @@ use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse
         CreateProfileRequest,
         UpdateProfileRequest,
         AdhocTestProfileRequest,
-        ProfileTestResult
+        ProfileTestResult,
+        CapabilityStatus,
+        CapabilitySource,
+        PermissionSummaryBadge,
+        CapabilityKey,
+        CapabilityDecision,
+        ServicePermissionReport,
+        BucketPermissionReport,
+        PermissionProbeRequest,
+        PublicAccessBlockInfo,
+        BucketPolicyResponse,
+        AclGrantInfo,
+        AclResponse
     ))
 )]
 pub struct ApiDoc;
@@ -206,6 +224,15 @@ pub fn openapi_router() -> OpenApiRouter<AppState> {
         .routes(routes!(set_default_profile))
         .routes(routes!(test_profile))
         .routes(routes!(test_adhoc_profile))
+        .routes(routes!(crate::permissions::routes::get_service_permissions))
+        .routes(routes!(crate::permissions::routes::get_bucket_permissions))
+        .routes(routes!(
+            crate::permissions::routes::probe_bucket_permissions
+        ))
+        .routes(routes!(crate::permissions::routes::get_bucket_policy))
+        .routes(routes!(
+            crate::permissions::routes::get_bucket_or_object_acl
+        ))
 }
 
 /// Generates the formatted OpenAPI 3.1 JSON string without booting the server.
