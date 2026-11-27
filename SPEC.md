@@ -141,4 +141,4 @@ All JSON endpoints share `/api/v1` (except Kubernetes/container probes `/healthz
 - **Pipeline:**
   1. `check`: Runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test`.
   2. `audit`: Runs `rustsec/audit-check` against `Cargo.lock`.
-  3. `docker`: Builds `Dockerfile` and pushes to `ghcr.io/<owner>/<repo>` (`latest` and `sha-*` tags), using `no-cache` and `pull: true` on scheduled runs to pick up base image and OS security updates.
+  3. `docker`: Builds `Dockerfile` for `linux/amd64` and `linux/arm64` and pushes to `ghcr.io/<owner>/<repo>` (`latest`, branch-name, and `sha-*` tags), using `no-cache` and `pull: true` on scheduled runs to pick up base image and OS security updates.
