@@ -1,0 +1,81 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      S3NAV_CONFIG_PATH: /config/config.toml
+      S3NAV_CACHE_DIR: /cache
+      S3NAV_LISTEN_ADDR: 0.0.0.0:8080
+      S3NAV_LOG_LEVEL: ${S3NAV_LOG_LEVEL:-info}
+      S3NAV_LOG_FORMAT: ${S3NAV_LOG_FORMAT:-json}
+      S3NAV_TRANSCODE_ENABLED: ${S3NAV_TRANSCODE_ENABLED:-false}
+      S3NAV_ALLOW_PRIVATE_ENDPOINTS: ${S3NAV_ALLOW_PRIVATE_ENDPOINTS:-true}
+    volumes:
+      - s3nav_config:/config
+      - s3nav_cache:/cache
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/s3-navigator", "--healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ../rust-s3-navigator-ui
+      dockerfile: Dockerfile
+    ports:
+      - "${UI_PORT:-3000}:80"
+    environment:
+      BACKEND_HOST: backend
+      BACKEND_PORT: 8080
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    profiles: ["dev", "test"]
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:latest
+    profiles: ["dev", "test"]
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mc alias set local http://minio:9000 "$${MINIO_ROOT_USER:-minioadmin}" "$${MINIO_ROOT_PASSWORD:-minioadmin123}" &&
+        mc mb --ignore-existing local/media-test &&
+        mc mb --ignore-existing local/readonly-test &&
+        mc mb --ignore-existing local/public-test &&
+        mc anonymous set download local/public-test
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+
+volumes:
+  s3nav_config:
+  s3nav_cache:
+  minio_data:

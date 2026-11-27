@@ -1,0 +1,11 @@
+target/
+.git/
+.cache/
+cache/
+tmp/
+.env
+.env.*
+!.env.example
+config.toml
+*.local.toml
+*.log

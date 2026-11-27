@@ -1,0 +1,1162 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "rust-s3-navigator API",
+    "description": "S3-compatible object storage navigator, permission engine, and media explorer API.",
+    "license": {
+      "name": "MIT OR Apache-2.0",
+      "identifier": "MIT OR Apache-2.0"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/profiles": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "list_profiles",
+        "responses": {
+          "200": {
+            "description": "Configured S3 profiles (secrets redacted)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "create_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Profile created and persisted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Profile ID conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation or SSRF error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/test-adhoc": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "test_adhoc_profile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdhocTestProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Ad-hoc connectivity test diagnostics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileTestResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation or SSRF error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "get_profile",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile details (secrets redacted)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "update_profile",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Profile updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "delete_profile",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Profile deleted"
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Runtime-only profile cannot be deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/default": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "set_default_profile",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default profile updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/test": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "test_profile",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Connectivity test diagnostics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileTestResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/capabilities": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Runtime capabilities and configured thresholds (`GET /api/v1/system/capabilities`).",
+        "operationId": "system_capabilities",
+        "responses": {
+          "200": {
+            "description": "Runtime capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemCapabilitiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Fast liveness probe (`GET /healthz`).",
+        "operationId": "healthz",
+        "responses": {
+          "200": {
+            "description": "Service is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Readiness probe (`GET /readyz`) verifying cache writability and `ffmpeg`/`ffprobe` binaries.",
+        "operationId": "readyz",
+        "responses": {
+          "200": {
+            "description": "Service is ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service is degraded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdhocTestProfileRequest": {
+        "type": "object",
+        "description": "Request payload for testing unsaved connection settings before saving.",
+        "properties": {
+          "access_key_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allow_insecure_tls": {
+            "type": "boolean"
+          },
+          "anonymous": {
+            "type": "boolean"
+          },
+          "ca_bundle_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "connect_timeout_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "default_bucket": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "force_path_style": {
+            "type": "boolean"
+          },
+          "max_retries": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "presign_ttl_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "read_timeout_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request_checksum_calculation": {
+            "$ref": "#/components/schemas/ChecksumMode"
+          },
+          "response_checksum_validation": {
+            "$ref": "#/components/schemas/ChecksumMode"
+          },
+          "reuse_secret_from_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "root_prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secret_access_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ChecksumMode": {
+        "type": "string",
+        "description": "S3 SDK checksum calculation and validation policy.",
+        "enum": [
+          "when_required",
+          "when_supported"
+        ]
+      },
+      "ConfigSource": {
+        "type": "string",
+        "description": "Precedence source for a resolved configuration value or profile override.",
+        "enum": [
+          "cli",
+          "env",
+          "dotenv",
+          "config_file",
+          "default"
+        ]
+      },
+      "CreateProfileRequest": {
+        "type": "object",
+        "description": "Payload for creating a new persisted connection profile (`POST /api/v1/profiles`).",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "access_key_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allow_insecure_tls": {
+            "type": "boolean"
+          },
+          "anonymous": {
+            "type": "boolean"
+          },
+          "ca_bundle_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "connect_timeout_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "default_bucket": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "force_path_style": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "max_retries": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "presign_ttl_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "read_timeout_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request_checksum_calculation": {
+            "$ref": "#/components/schemas/ChecksumMode"
+          },
+          "response_checksum_validation": {
+            "$ref": "#/components/schemas/ChecksumMode"
+          },
+          "root_prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secret_access_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "set_as_default": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "Detailed body nested inside [`ErrorEnvelope`].",
+        "required": [
+          "code",
+          "message",
+          "status",
+          "request_id"
+        ],
+        "properties": {
+          "action": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "details": {},
+          "message": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "resource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "ErrorCode": {
+        "type": "string",
+        "description": "Canonical machine-readable error codes returned by the API.",
+        "enum": [
+          "CONFIG_INVALID",
+          "CONFIG_INVALID_CREDENTIALS",
+          "PROFILE_NOT_FOUND",
+          "PROFILE_CONFLICT",
+          "VALIDATION_ERROR",
+          "S3_ACCESS_DENIED",
+          "S3_NOT_FOUND",
+          "S3_CONFLICT",
+          "S3_TIMEOUT",
+          "S3_UNREACHABLE",
+          "S3_INVALID_RANGE",
+          "SSRF_BLOCKED",
+          "MEDIA_UNSUPPORTED",
+          "MEDIA_TOO_LARGE",
+          "FFMPEG_UNAVAILABLE",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "description": "Standard JSON error envelope returned for all non-2xx API responses.",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "description": "Response returned by `GET /healthz`.",
+        "required": [
+          "status",
+          "version"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "ProfileListResponse": {
+        "type": "object",
+        "description": "List of profiles and active default profile identifier.",
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "default_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileResponse"
+            }
+          }
+        }
+      },
+      "ProfileResponse": {
+        "type": "object",
+        "description": "Public redacted profile representation returned by HTTP endpoints.",
+        "required": [
+          "id",
+          "name",
+          "is_default",
+          "region",
+          "anonymous",
+          "has_secret_access_key",
+          "has_session_token",
+          "force_path_style",
+          "request_checksum_calculation",
+          "response_checksum_validation",
+          "allow_insecure_tls",
+          "connect_timeout_secs",
+          "read_timeout_secs",
+          "max_retries",
+          "presign_ttl_secs",
+          "source",
+          "writable",
+          "overridden_fields"
+        ],
+        "properties": {
+          "access_key_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "access_key_id_masked": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allow_insecure_tls": {
+            "type": "boolean"
+          },
+          "anonymous": {
+            "type": "boolean"
+          },
+          "ca_bundle_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "connect_timeout_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "default_bucket": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "force_path_style": {
+            "type": "boolean"
+          },
+          "has_secret_access_key": {
+            "type": "boolean"
+          },
+          "has_session_token": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "max_retries": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "overridden_fields": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ConfigSource"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "presign_ttl_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "read_timeout_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "region": {
+            "type": "string"
+          },
+          "request_checksum_calculation": {
+            "$ref": "#/components/schemas/ChecksumMode"
+          },
+          "response_checksum_validation": {
+            "$ref": "#/components/schemas/ChecksumMode"
+          },
+          "root_prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/ProfileSource"
+          },
+          "writable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProfileSource": {
+        "type": "string",
+        "description": "Origin of a registered profile.",
+        "enum": [
+          "config_file",
+          "runtime_override"
+        ]
+      },
+      "ProfileTestResult": {
+        "type": "object",
+        "description": "Diagnostic result returned by profile connectivity tests.",
+        "required": [
+          "ok",
+          "latency_ms",
+          "probe_operation",
+          "path_style",
+          "checksum_mode"
+        ],
+        "properties": {
+          "bucket_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "checksum_mode": {
+            "$ref": "#/components/schemas/ChecksumMode"
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error_message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latency_ms": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "path_style": {
+            "type": "boolean"
+          },
+          "probe_operation": {
+            "type": "string"
+          },
+          "resolved_endpoint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ReadyResponse": {
+        "type": "object",
+        "description": "Response returned by `GET /readyz`.",
+        "required": [
+          "status",
+          "ffmpeg",
+          "ffprobe",
+          "cache_dir_writable",
+          "version"
+        ],
+        "properties": {
+          "cache_dir_writable": {
+            "type": "boolean"
+          },
+          "ffmpeg": {
+            "type": "boolean"
+          },
+          "ffmpeg_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ffprobe": {
+            "type": "boolean"
+          },
+          "ffprobe_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "SystemCapabilitiesResponse": {
+        "type": "object",
+        "description": "Runtime capabilities exposed by `GET /api/v1/system/capabilities` for UI feature gating.",
+        "required": [
+          "version",
+          "transcode_enabled",
+          "ffmpeg_available",
+          "ffprobe_available",
+          "max_image_thumb_bytes",
+          "index_max_entries",
+          "config_path",
+          "config_writable"
+        ],
+        "properties": {
+          "config_path": {
+            "type": "string"
+          },
+          "config_writable": {
+            "type": "boolean"
+          },
+          "default_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ffmpeg_available": {
+            "type": "boolean"
+          },
+          "ffmpeg_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ffprobe_available": {
+            "type": "boolean"
+          },
+          "ffprobe_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "index_max_entries": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_image_thumb_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "transcode_enabled": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateProfileRequest": {
+        "type": "object",
+        "description": "Payload for updating an existing profile (`PUT /api/v1/profiles/{profile_id}`).\n\nOmitting `secret_access_key` (`None`) preserves the stored secret; passing `Some(\"\")` clears it.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "access_key_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allow_insecure_tls": {
+            "type": "boolean"
+          },
+          "anonymous": {
+            "type": "boolean"
+          },
+          "ca_bundle_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "connect_timeout_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "default_bucket": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "force_path_style": {
+            "type": "boolean"
+          },
+          "max_retries": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "presign_ttl_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "read_timeout_secs": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request_checksum_calculation": {
+            "$ref": "#/components/schemas/ChecksumMode"
+          },
+          "response_checksum_validation": {
+            "$ref": "#/components/schemas/ChecksumMode"
+          },
+          "root_prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secret_access_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "set_as_default": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "system",
+      "description": "Health, readiness, and runtime capabilities"
+    },
+    {
+      "name": "profiles",
+      "description": "S3 connection profiles and atomic config.toml persistence"
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+use axum::{
+    Json,
+    extract::{Path, State},
+    http::StatusCode,
+};
+use utoipa::OpenApi;
+use utoipa_axum::{router::OpenApiRouter, routes};
+
+use crate::AppState;
+use crate::config::{
+    AdhocTestProfileRequest, ChecksumMode, ConfigSource, CreateProfileRequest, ProfileListResponse,
+    ProfileResponse, ProfileSource, ProfileTestResult, UpdateProfileRequest,
+};
+use crate::error::{AppError, ErrorBody, ErrorCode, ErrorEnvelope};
+use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse};
+
+#[derive(OpenApi)]
+#[openapi(
+    info(
+        title = "rust-s3-navigator API",
+        version = "0.1.0",
+        description = "S3-compatible object storage navigator, permission engine, and media explorer API."
+    ),
+    tags(
+        (name = "system", description = "Health, readiness, and runtime capabilities"),
+        (name = "profiles", description = "S3 connection profiles and atomic config.toml persistence")
+    ),
+    components(schemas(
+        ErrorCode,
+        ErrorBody,
+        ErrorEnvelope,
+        HealthResponse,
+        ReadyResponse,
+        SystemCapabilitiesResponse,
+        ConfigSource,
+        ProfileSource,
+        ChecksumMode,
+        ProfileResponse,
+        ProfileListResponse,
+        CreateProfileRequest,
+        UpdateProfileRequest,
+        AdhocTestProfileRequest,
+        ProfileTestResult
+    ))
+)]
+pub struct ApiDoc;
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/profiles",
+    tag = "profiles",
+    responses(
+        (status = 200, description = "Configured S3 profiles (secrets redacted)", body = ProfileListResponse)
+    )
+)]
+pub async fn list_profiles(State(state): State<AppState>) -> Json<ProfileListResponse> {
+    Json(state.config.list_profiles().await)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/profiles",
+    tag = "profiles",
+    request_body = CreateProfileRequest,
+    responses(
+        (status = 201, description = "Profile created and persisted", body = ProfileResponse),
+        (status = 409, description = "Profile ID conflict", body = ErrorEnvelope),
+        (status = 422, description = "Validation or SSRF error", body = ErrorEnvelope)
+    )
+)]
+pub async fn create_profile(
+    State(state): State<AppState>,
+    Json(req): Json<CreateProfileRequest>,
+) -> Result<(StatusCode, Json<ProfileResponse>), AppError> {
+    let created = state.config.create_profile(req).await?;
+    Ok((StatusCode::CREATED, Json(created)))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/profiles/{profile_id}",
+    tag = "profiles",
+    params(
+        ("profile_id" = String, Path, description = "Profile identifier")
+    ),
+    responses(
+        (status = 200, description = "Profile details (secrets redacted)", body = ProfileResponse),
+        (status = 404, description = "Profile not found", body = ErrorEnvelope)
+    )
+)]
+pub async fn get_profile(
+    State(state): State<AppState>,
+    Path(profile_id): Path<String>,
+) -> Result<Json<ProfileResponse>, AppError> {
+    Ok(Json(state.config.get_profile_response(&profile_id).await?))
+}
+
+#[utoipa::path(
+    put,
+    path = "/api/v1/profiles/{profile_id}",
+    tag = "profiles",
+    params(
+        ("profile_id" = String, Path, description = "Profile identifier")
+    ),
+    request_body = UpdateProfileRequest,
+    responses(
+        (status = 200, description = "Profile updated", body = ProfileResponse),
+        (status = 404, description = "Profile not found", body = ErrorEnvelope),
+        (status = 422, description = "Validation error", body = ErrorEnvelope)
+    )
+)]
+pub async fn update_profile(
+    State(state): State<AppState>,
+    Path(profile_id): Path<String>,
+    Json(req): Json<UpdateProfileRequest>,
+) -> Result<Json<ProfileResponse>, AppError> {
+    Ok(Json(state.config.update_profile(&profile_id, req).await?))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/profiles/{profile_id}",
+    tag = "profiles",
+    params(
+        ("profile_id" = String, Path, description = "Profile identifier")
+    ),
+    responses(
+        (status = 204, description = "Profile deleted"),
+        (status = 404, description = "Profile not found", body = ErrorEnvelope),
+        (status = 422, description = "Runtime-only profile cannot be deleted", body = ErrorEnvelope)
+    )
+)]
+pub async fn delete_profile(
+    State(state): State<AppState>,
+    Path(profile_id): Path<String>,
+) -> Result<StatusCode, AppError> {
+    state.config.delete_profile(&profile_id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/profiles/{profile_id}/default",
+    tag = "profiles",
+    params(
+        ("profile_id" = String, Path, description = "Profile identifier")
+    ),
+    responses(
+        (status = 200, description = "Default profile updated", body = ProfileResponse),
+        (status = 404, description = "Profile not found", body = ErrorEnvelope)
+    )
+)]
+pub async fn set_default_profile(
+    State(state): State<AppState>,
+    Path(profile_id): Path<String>,
+) -> Result<Json<ProfileResponse>, AppError> {
+    Ok(Json(state.config.set_default_profile(&profile_id).await?))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/profiles/{profile_id}/test",
+    tag = "profiles",
+    params(
+        ("profile_id" = String, Path, description = "Profile identifier")
+    ),
+    responses(
+        (status = 200, description = "Connectivity test diagnostics", body = ProfileTestResult),
+        (status = 404, description = "Profile not found", body = ErrorEnvelope)
+    )
+)]
+pub async fn test_profile(
+    State(state): State<AppState>,
+    Path(profile_id): Path<String>,
+) -> Result<Json<ProfileTestResult>, AppError> {
+    let profile = state.config.get_effective_profile(&profile_id).await?;
+    Ok(Json(state.s3.test_connection(&profile).await))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/profiles/test-adhoc",
+    tag = "profiles",
+    request_body = AdhocTestProfileRequest,
+    responses(
+        (status = 200, description = "Ad-hoc connectivity test diagnostics", body = ProfileTestResult),
+        (status = 422, description = "Validation or SSRF error", body = ErrorEnvelope)
+    )
+)]
+pub async fn test_adhoc_profile(
+    State(state): State<AppState>,
+    Json(req): Json<AdhocTestProfileRequest>,
+) -> Result<Json<ProfileTestResult>, AppError> {
+    let profile = state.config.resolve_adhoc_profile(req).await?;
+    Ok(Json(state.s3.test_connection(&profile).await))
+}
+
+/// Registers all typed API routes onto an [`OpenApiRouter`] bound to `AppState`.
+pub fn openapi_router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::with_openapi(ApiDoc::openapi())
+        .routes(routes!(crate::telemetry::healthz))
+        .routes(routes!(crate::telemetry::readyz))
+        .routes(routes!(crate::telemetry::system_capabilities))
+        .routes(routes!(list_profiles, create_profile))
+        .routes(routes!(get_profile, update_profile, delete_profile))
+        .routes(routes!(set_default_profile))
+        .routes(routes!(test_profile))
+        .routes(routes!(test_adhoc_profile))
+}
+
+/// Generates the formatted OpenAPI 3.1 JSON string without booting the server.
+pub fn export_openapi_json() -> Result<String, AppError> {
+    let (_, api) = openapi_router().split_for_parts();
+    serde_json::to_string_pretty(&api)
+        .map_err(|err| AppError::internal(format!("Failed to serialize OpenAPI JSON: {err}")))
+}
