@@ -8,26 +8,27 @@ Built to feel snappy on AWS S3, MinIO, Cloudflare R2, Ceph RGW, Garage, Backblaz
 
 ## Project Layout & Implementation Status
 
-`rust-s3-navigator` uses a **dual sibling repository** layout (no monolithic repo) with specifications and the OpenAPI contract anchored here:
+`rust-s3-navigator` uses a **dual sibling repository** layout (no monolithic repo), with backend specs anchored here and frontend specs owned by the UI repository:
 
 | Repository | Responsibility | Status |
 | :--- | :--- | :--- |
-| **`rust-s3-navigator`** *(this repo)* | Canonical specs (`SPEC.md`, `specs/00`–`07`), Rust backend (`src/`, `tests/`), OpenAPI 3.1 contract (`openapi/openapi.json`), backend container, `docker-compose.yml` | **Implemented & tested (`specs/00`–`05`)** |
-| [**`rust-s3-navigator-ui`**](../rust-s3-navigator-ui) | Web UI (`React 19`, `Vite`, `Tailwind v4`, `TanStack Query v5`, `hls.js`), Vitest & Playwright suites, Nginx streaming container | **Navigator & Picasa Gallery implemented (`specs/06`)**; YouTube-grade player UI planned (`specs/07`) |
+| **`rust-s3-navigator`** *(this repo)* | Backend specs (`SPEC.md`, `specs/00`–`05`), Rust backend (`src/`, `tests/`), OpenAPI 3.1 contract (`openapi/openapi.json`), backend container, `docker-compose.yml` | **Implemented & tested (`specs/00`–`05`)** |
+| [**`rust-s3-navigator-ui`**](../rust-s3-navigator-ui) | Web UI (`React 19`, `Vite`, `Tailwind v4`, `TanStack Query v5`, `hls.js`), UI specs (`SPEC.md`, `specs/00`–`02`), Vitest & Playwright suites, Nginx streaming container | **Navigator & Picasa Gallery implemented (`specs/00`–`01`)**; YouTube-grade player UI planned (`specs/02`) |
 
 <details>
-<summary>Detailed specification roadmap status (`specs/00`–`07`)</summary>
+<summary>Detailed specification roadmap across both repositories</summary>
 
 | Spec | Scope | Repo | Status |
 | :--- | :--- | :--- | :--- |
-| [`specs/00`](specs/00-repository-and-toolchain.md) | Dual repo layout, Rust/UI toolchains, Dockerfiles, Compose, OpenAPI export | Both | Implemented |
+| [`specs/00`](specs/00-repository-and-toolchain.md) | Backend repo coordination, Rust crate baseline, Docker/Compose, CI, OpenAPI export | Backend | Implemented |
 | [`specs/01`](specs/01-s3-connections-and-config.md) | 5-tier config precedence, atomic `config.toml` profile persistence, S3 client factory | Backend | Implemented |
 | [`specs/02`](specs/02-permissions-engine.md) | 3-layer S3 permission evaluation (IAM Policy, ACL, probes, passive `403` learning) | Backend | Implemented |
 | [`specs/03`](specs/03-navigation-and-picasa-pagination.md) | Prefix indexing, hybrid Picasa numbered pagination, CRUD, multipart, tags, presign | Backend | Implemented |
 | [`specs/04`](specs/04-media-gallery-and-thumbnails.md) | WebP thumbnails (`sm`/`md`/`lg`), EXIF, folder 2x2 covers, hover storyboards, 2-tier cache | Backend | Implemented |
 | [`specs/05`](specs/05-video-streaming-and-tracks.md) | Aligned read-ahead HTTP `206` ring buffer, `ffprobe` tracks, WebVTT subtitles, CMAF HLS | Backend | Implemented |
-| [`specs/06`](specs/06-ui-navigator-and-picasa-gallery.md) | Profile drawer, permission gating UI, Picasa gallery, zoom slider, lightbox & uploads | UI | Implemented |
-| [`specs/07`](specs/07-ui-youtube-grade-video-player.md) | YouTube-grade `<video>` player (buffer meter, stats, precision speed, loop, tracks) | UI | Planned next |
+| [`ui specs/00`](../rust-s3-navigator-ui/specs/00-ui-toolchain-and-container.md) | Node 22/pnpm/React/Vite toolchain, OpenAPI client gen, Nginx streaming proxy & UI CI | UI | Implemented |
+| [`ui specs/01`](../rust-s3-navigator-ui/specs/01-navigator-and-picasa-gallery.md) | Profile drawer, permission gating UI, Picasa gallery, zoom slider, lightbox & uploads | UI | Implemented |
+| [`ui specs/02`](../rust-s3-navigator-ui/specs/02-youtube-grade-video-player.md) | YouTube-grade `<video>` player (buffer meter, stats, precision speed, loop, tracks) | UI | Planned next |
 
 </details>
 
@@ -79,8 +80,8 @@ Clone **both repositories into the same parent directory** so `docker-compose.ym
 
 ```text
 workspace/
-├── rust-s3-navigator/      # This repository (backend, canonical specs, OpenAPI)
-└── rust-s3-navigator-ui/   # Sibling UI repository (React SPA + Playwright/Vitest)
+├── rust-s3-navigator/      # This repository (backend, backend specs 00–05, OpenAPI)
+└── rust-s3-navigator-ui/   # Sibling UI repository (React SPA, UI specs 00–02, Vitest/Playwright)
 ```
 
 ---
@@ -215,9 +216,9 @@ pnpm run gen:api
 
 ```text
 rust-s3-navigator/
-├── SPEC.md                          # Foundational architecture, runtime diagram, non-negotiables
+├── SPEC.md                          # Backend architecture, runtime diagram, non-negotiables
 ├── GEMINI.md                        # Spec-driven development, testing & commit conventions
-├── specs/                           # Authoritative feature specifications (00 through 07)
+├── specs/                           # Authoritative backend specifications (00 through 05)
 ├── openapi/openapi.json             # Exported OpenAPI 3.1 specification (consumed by UI)
 ├── Cargo.toml / Cargo.lock          # Rust Edition 2024 crate & dependency lockfile
 ├── config.example.toml              # Template TOML configuration & profile presets
