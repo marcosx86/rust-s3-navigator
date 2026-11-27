@@ -5,6 +5,7 @@ pub mod media;
 pub mod navigation;
 pub mod permissions;
 pub mod s3;
+pub mod streaming;
 pub mod telemetry;
 
 use std::sync::Arc;
@@ -16,6 +17,7 @@ use crate::media::MediaService;
 use crate::navigation::NavigationService;
 use crate::permissions::PermissionEngine;
 use crate::s3::S3ClientFactory;
+use crate::streaming::StreamingService;
 
 /// Shared application state injected into Axum handlers.
 #[derive(Clone, Debug)]
@@ -25,6 +27,7 @@ pub struct AppState {
     pub permissions: Arc<PermissionEngine>,
     pub navigation: Arc<NavigationService>,
     pub media: Arc<MediaService>,
+    pub streaming: Arc<StreamingService>,
 }
 
 impl AppState {
@@ -51,12 +54,22 @@ impl AppState {
             &cache,
             &media_cfg,
         ));
+        let streaming = Arc::new(StreamingService::new(
+            s3.clone(),
+            permissions.clone(),
+            navigation.clone(),
+            media.range_proxy().clone(),
+            media.ffmpeg_sem().clone(),
+            &cache,
+            &media_cfg,
+        ));
         Self {
             config: store,
             s3,
             permissions,
             navigation,
             media,
+            streaming,
         }
     }
 }

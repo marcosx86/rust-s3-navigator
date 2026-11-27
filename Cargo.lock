@@ -1882,6 +1882,7 @@ dependencies = [
  "dashmap",
  "dotenvy",
  "fast_image_resize",
+ "futures-core",
  "hex",
  "http",
  "http-body",

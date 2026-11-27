@@ -2243,6 +2243,408 @@
         }
       }
     },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/video/hls/sessions": {
+      "post": {
+        "tags": [
+          "video"
+        ],
+        "summary": "Create or reuse an on-the-fly HLS v7 (`fMP4`/CMAF) multi-audio packaging session.",
+        "operationId": "create_hls_session",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHlsSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Reused existing deduplicated HLS session",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HlsSessionResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "New HLS session ready for playback",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HlsSessionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied or transcoding disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported container or codec",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/video/stream": {
+      "get": {
+        "tags": [
+          "video"
+        ],
+        "summary": "Progressive HTTP Range video stream backed by an aligned S3 read-ahead ring buffer (`?key=...`).",
+        "operationId": "stream_video",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full progressive video stream"
+          },
+          "206": {
+            "description": "Ranged video slice"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Requested byte range not satisfiable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "tags": [
+          "video"
+        ],
+        "summary": "`HEAD` metadata probe for progressive video streaming (`Accept-Ranges`, `Content-Length`, `ETag`, `Last-Modified`).",
+        "operationId": "head_video",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stream headers"
+          },
+          "206": {
+            "description": "Ranged stream headers"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Requested byte range not satisfiable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/video/subtitles/{track_file}": {
+      "get": {
+        "tags": [
+          "video"
+        ],
+        "summary": "Serve normalized WebVTT subtitle track (`{track_id}.vtt`, e.g., `embedded-3.vtt` or `sidecar-srt-0.vtt`) (`?key=...`).",
+        "operationId": "get_video_subtitle",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "track_file",
+            "in": "path",
+            "description": "Subtitle filename ending with .vtt (e.g. embedded-3.vtt)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebVTT subtitle track (text/vtt)"
+          },
+          "304": {
+            "description": "Subtitle unchanged"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Subtitle track or video not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Bitmap or unsupported subtitle codec",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/video/tracks": {
+      "get": {
+        "tags": [
+          "video"
+        ],
+        "summary": "Inspect video/audio/subtitle streams, chapters, sidecar `.vtt`/`.srt` files, and recommended playback transport (`?key=...`).",
+        "operationId": "get_video_tracks",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detected container streams, chapters, and sidecars",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoTracksReport"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Video container unreadable or unsupported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profiles/{profile_id}/default": {
       "post": {
         "tags": [
@@ -2389,6 +2791,129 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SystemCapabilitiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/video/hls/{session_id}": {
+      "delete": {
+        "tags": [
+          "video"
+        ],
+        "summary": "Terminate any active FFmpeg process and delete temporary HLS segments for a session.",
+        "operationId": "delete_hls_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "description": "HLS session identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "HLS session terminated and cleaned up"
+          },
+          "404": {
+            "description": "HLS session not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/video/hls/{session_id}/master.m3u8": {
+      "get": {
+        "tags": [
+          "video"
+        ],
+        "summary": "Fetch rewritten HLS v7 `master.m3u8` containing `#EXT-X-MEDIA:TYPE=AUDIO` renditions.",
+        "operationId": "get_hls_master_playlist",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "description": "HLS session identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HLS master playlist"
+          },
+          "404": {
+            "description": "HLS session not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/video/hls/{session_id}/{rendition}/{file}": {
+      "get": {
+        "tags": [
+          "video"
+        ],
+        "summary": "Fetch HLS rendition media playlist (`playlist.m3u8`), CMAF init MP4 (`init*.mp4`), or `.m4s` segment.",
+        "operationId": "get_hls_rendition_file",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "description": "HLS session identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rendition",
+            "in": "path",
+            "description": "Rendition directory (e.g. v0, a0)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "description": "Playlist or media segment filename",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HLS playlist, init MP4, or CMAF media segment"
+          },
+          "404": {
+            "description": "HLS session or asset not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -2612,6 +3137,72 @@
           }
         }
       },
+      "AudioStreamInfo": {
+        "type": "object",
+        "description": "Audio stream entry inside [`VideoTracksReport`].",
+        "required": [
+          "stream_index",
+          "codec_name",
+          "channels",
+          "default",
+          "browser_native"
+        ],
+        "properties": {
+          "bitrate_bps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
+          "browser_native": {
+            "$ref": "#/components/schemas/BrowserNativeSupport"
+          },
+          "channel_layout": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "channels": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "codec_name": {
+            "type": "string"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sample_rate_hz": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "stream_index": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "BatchDeleteError": {
         "type": "object",
         "description": "Per-key failure returned by S3 `DeleteObjects`.",
@@ -2647,6 +3238,15 @@
             "type": "string"
           }
         }
+      },
+      "BrowserNativeSupport": {
+        "type": "string",
+        "description": "Level of native browser playback compatibility for a codec.",
+        "enum": [
+          "native",
+          "conditional",
+          "unsupported"
+        ]
       },
       "BucketEntry": {
         "type": "object",
@@ -2887,6 +3487,34 @@
           "unsupported"
         ]
       },
+      "ChapterInfo": {
+        "type": "object",
+        "description": "Video chapter cue parsed from container metadata.",
+        "required": [
+          "id",
+          "start_secs",
+          "end_secs",
+          "title"
+        ],
+        "properties": {
+          "end_secs": {
+            "type": "number",
+            "format": "double"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "start_secs": {
+            "type": "number",
+            "format": "double"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "ChecksumMode": {
         "type": "string",
         "description": "S3 SDK checksum calculation and validation policy.",
@@ -2922,6 +3550,39 @@
           "config_file",
           "default"
         ]
+      },
+      "ContainerInfo": {
+        "type": "object",
+        "description": "Container-level metadata from `ffprobe`.",
+        "required": [
+          "format_name",
+          "size_bytes"
+        ],
+        "properties": {
+          "bitrate_bps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
+          "duration_secs": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "format_name": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
       },
       "CopyObjectRequest": {
         "type": "object",
@@ -2979,6 +3640,35 @@
           },
           "key": {
             "type": "string"
+          }
+        }
+      },
+      "CreateHlsSessionRequest": {
+        "type": "object",
+        "description": "Request payload for `POST .../video/hls/sessions`.",
+        "required": [
+          "key"
+        ],
+        "properties": {
+          "audio_stream_indexes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          "key": {
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/HlsSessionMode"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/HlsQuality"
           }
         }
       },
@@ -3341,6 +4031,153 @@
           },
           "version": {
             "type": "string"
+          }
+        }
+      },
+      "HlsAudioTrackSummary": {
+        "type": "object",
+        "description": "Audio track exposed via `#EXT-X-MEDIA:TYPE=AUDIO` inside `master.m3u8`.",
+        "required": [
+          "stream_index",
+          "rendition",
+          "label",
+          "codec_name",
+          "transcoded_to_aac",
+          "default"
+        ],
+        "properties": {
+          "codec_name": {
+            "type": "string"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rendition": {
+            "type": "string"
+          },
+          "stream_index": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "transcoded_to_aac": {
+            "type": "boolean"
+          }
+        }
+      },
+      "HlsQuality": {
+        "type": "string",
+        "description": "Target quality tier for HLS packaging (non-`original` tiers require `transcode_enabled = true`).",
+        "enum": [
+          "original",
+          "1080p",
+          "720p",
+          "480p"
+        ]
+      },
+      "HlsSessionMode": {
+        "type": "string",
+        "description": "Requested HLS packaging mode.",
+        "enum": [
+          "auto",
+          "remux",
+          "transcode"
+        ]
+      },
+      "HlsSessionResponse": {
+        "type": "object",
+        "description": "Session descriptor returned when creating or reusing an HLS packaging session.",
+        "required": [
+          "session_id",
+          "master_playlist_url",
+          "mode",
+          "status",
+          "audio_tracks",
+          "video_renditions"
+        ],
+        "properties": {
+          "audio_tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HlsAudioTrackSummary"
+            }
+          },
+          "master_playlist_url": {
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/PlaybackMode"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/HlsSessionStatus"
+          },
+          "video_renditions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HlsVideoRenditionSummary"
+            }
+          }
+        }
+      },
+      "HlsSessionStatus": {
+        "type": "string",
+        "description": "Lifecycle status of an on-the-fly HLS session.",
+        "enum": [
+          "building",
+          "ready",
+          "completed",
+          "failed"
+        ]
+      },
+      "HlsVideoRenditionSummary": {
+        "type": "object",
+        "description": "Video rendition summary returned in [`HlsSessionResponse`].",
+        "required": [
+          "rendition",
+          "quality",
+          "codec_name",
+          "transcoded"
+        ],
+        "properties": {
+          "codec_name": {
+            "type": "string"
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "quality": {
+            "$ref": "#/components/schemas/HlsQuality"
+          },
+          "rendition": {
+            "type": "string"
+          },
+          "transcoded": {
+            "type": "boolean"
+          },
+          "width": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
           }
         }
       },
@@ -3934,6 +4771,35 @@
           }
         }
       },
+      "PlaybackMode": {
+        "type": "string",
+        "description": "Recommended transport mode selected from container/stream compatibility inspection.",
+        "enum": [
+          "direct",
+          "hls_remux",
+          "hls_transcode",
+          "unsupported"
+        ]
+      },
+      "PlaybackRecommendation": {
+        "type": "object",
+        "description": "Playback transport recommendation paired with human-readable reasons.",
+        "required": [
+          "recommended_mode",
+          "reasons"
+        ],
+        "properties": {
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommended_mode": {
+            "$ref": "#/components/schemas/PlaybackMode"
+          }
+        }
+      },
       "PresignMethod": {
         "type": "string",
         "description": "Allowed HTTP methods for presigned URL generation.",
@@ -4332,6 +5198,70 @@
           "desc"
         ]
       },
+      "SubtitleSource": {
+        "type": "string",
+        "description": "Origin of a subtitle track (`embedded` in container vs `sidecar` S3 `.vtt`/`.srt` file).",
+        "enum": [
+          "embedded",
+          "sidecar"
+        ]
+      },
+      "SubtitleTrackInfo": {
+        "type": "object",
+        "description": "Embedded or sibling sidecar subtitle track descriptor.",
+        "required": [
+          "id",
+          "source",
+          "format",
+          "label",
+          "default",
+          "forced",
+          "extractable"
+        ],
+        "properties": {
+          "default": {
+            "type": "boolean"
+          },
+          "extractable": {
+            "type": "boolean"
+          },
+          "forced": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sidecar_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/SubtitleSource"
+          },
+          "stream_index": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
       "SystemCapabilitiesResponse": {
         "type": "object",
         "description": "Runtime capabilities exposed by `GET /api/v1/system/capabilities` for UI feature gating.",
@@ -4584,6 +5514,127 @@
             ]
           }
         }
+      },
+      "VideoStreamInfo": {
+        "type": "object",
+        "description": "Video stream entry inside [`VideoTracksReport`].",
+        "required": [
+          "stream_index",
+          "codec_name",
+          "width",
+          "height",
+          "hdr",
+          "browser_native"
+        ],
+        "properties": {
+          "bitrate_bps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
+          "browser_native": {
+            "$ref": "#/components/schemas/BrowserNativeSupport"
+          },
+          "codec_name": {
+            "type": "string"
+          },
+          "color_transfer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fps": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "hdr": {
+            "type": "boolean"
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "profile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stream_index": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "width": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "VideoTracksReport": {
+        "type": "object",
+        "description": "Full container, video, audio, subtitle, and chapter report returned by `GET .../video/tracks`.",
+        "required": [
+          "bucket",
+          "key",
+          "etag",
+          "container",
+          "video_streams",
+          "audio_streams",
+          "subtitle_tracks",
+          "chapters",
+          "playback_recommendation"
+        ],
+        "properties": {
+          "audio_streams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AudioStreamInfo"
+            }
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "chapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChapterInfo"
+            }
+          },
+          "container": {
+            "$ref": "#/components/schemas/ContainerInfo"
+          },
+          "etag": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "playback_recommendation": {
+            "$ref": "#/components/schemas/PlaybackRecommendation"
+          },
+          "subtitle_tracks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubtitleTrackInfo"
+            }
+          },
+          "video_streams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VideoStreamInfo"
+            }
+          }
+        }
       }
     }
   },
@@ -4607,6 +5658,10 @@
     {
       "name": "media",
       "description": "Media gallery thumbnails, EXIF inspection, storyboards, and folder covers"
+    },
+    {
+      "name": "video",
+      "description": "Direct HTTP Range video streaming, ffprobe tracks, WebVTT subtitles, and CMAF HLS remuxing"
     }
   ]
 }

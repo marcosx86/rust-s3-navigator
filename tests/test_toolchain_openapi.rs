@@ -64,6 +64,13 @@ fn test_openapi_export_contract() {
         "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/storyboard.vtt",
         "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/storyboard.jpg",
         "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/preview",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/video/stream",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/video/tracks",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/video/subtitles/{track_file}",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/video/hls/sessions",
+        "/api/v1/video/hls/{session_id}/master.m3u8",
+        "/api/v1/video/hls/{session_id}/{rendition}/{file}",
+        "/api/v1/video/hls/{session_id}",
     ] {
         assert!(
             paths.contains_key(expected),

@@ -30,6 +30,12 @@ use crate::permissions::{
     CapabilityKey, CapabilitySource, CapabilityStatus, PermissionProbeRequest,
     PermissionSummaryBadge, PublicAccessBlockInfo, ServicePermissionReport,
 };
+use crate::streaming::{
+    AudioStreamInfo, BrowserNativeSupport, ChapterInfo, ContainerInfo, CreateHlsSessionRequest,
+    HlsAudioTrackSummary, HlsQuality, HlsSessionMode, HlsSessionResponse, HlsSessionStatus,
+    HlsVideoRenditionSummary, PlaybackMode, PlaybackRecommendation, SubtitleSource,
+    SubtitleTrackInfo, VideoStreamInfo, VideoTracksReport,
+};
 use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse};
 
 #[derive(OpenApi)]
@@ -44,7 +50,8 @@ use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse
         (name = "profiles", description = "S3 connection profiles and atomic config.toml persistence"),
         (name = "permissions", description = "Multi-layer S3 permission evaluation, policy, and ACL inspection"),
         (name = "navigation", description = "Bucket/prefix navigation, Google Picasa pagination, and permission-gated object operations"),
-        (name = "media", description = "Media gallery thumbnails, EXIF inspection, storyboards, and folder covers")
+        (name = "media", description = "Media gallery thumbnails, EXIF inspection, storyboards, and folder covers"),
+        (name = "video", description = "Direct HTTP Range video streaming, ffprobe tracks, WebVTT subtitles, and CMAF HLS remuxing")
     ),
     components(schemas(
         ErrorCode,
@@ -112,7 +119,24 @@ use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse
         VideoMetadataSummary,
         MediaMetadataResponse,
         FolderCoverItem,
-        FolderCoverResponse
+        FolderCoverResponse,
+        BrowserNativeSupport,
+        PlaybackMode,
+        SubtitleSource,
+        ContainerInfo,
+        VideoStreamInfo,
+        AudioStreamInfo,
+        SubtitleTrackInfo,
+        ChapterInfo,
+        PlaybackRecommendation,
+        VideoTracksReport,
+        HlsSessionMode,
+        HlsQuality,
+        CreateHlsSessionRequest,
+        HlsAudioTrackSummary,
+        HlsVideoRenditionSummary,
+        HlsSessionStatus,
+        HlsSessionResponse
     ))
 )]
 pub struct ApiDoc;
@@ -314,6 +338,16 @@ pub fn openapi_router() -> OpenApiRouter<AppState> {
         .routes(routes!(crate::media::routes::get_storyboard_vtt))
         .routes(routes!(crate::media::routes::get_storyboard_jpg))
         .routes(routes!(crate::media::routes::preview_media))
+        .routes(routes!(
+            crate::streaming::routes::stream_video,
+            crate::streaming::routes::head_video
+        ))
+        .routes(routes!(crate::streaming::routes::get_video_tracks))
+        .routes(routes!(crate::streaming::routes::get_video_subtitle))
+        .routes(routes!(crate::streaming::routes::create_hls_session))
+        .routes(routes!(crate::streaming::routes::get_hls_master_playlist))
+        .routes(routes!(crate::streaming::routes::get_hls_rendition_file))
+        .routes(routes!(crate::streaming::routes::delete_hls_session))
 }
 
 /// Generates the formatted OpenAPI 3.1 JSON string without booting the server.

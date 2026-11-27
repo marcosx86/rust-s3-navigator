@@ -104,6 +104,7 @@ async fn main() -> ExitCode {
         );
         return ExitCode::from(1);
     }
+    state.streaming.start_reaper();
     let app = build_app(state);
 
     let listener = match TcpListener::bind(listen_addr).await {
