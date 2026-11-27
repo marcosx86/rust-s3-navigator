@@ -1,0 +1,91 @@
+# ==============================================================================
+# rust-s3-navigator Configuration Template (copy to config.toml; never commit)
+# CLI args > Process Env (S3NAV_*/AWS_*) > .env > config.toml > Defaults/Fail
+# UI connection form edits persist atomically to this file (mode 0600).
+# ==============================================================================
+
+default_profile = "local-minio"
+
+[server]
+listen_addr = "0.0.0.0:8080"
+log_level = "info"
+# "pretty" or "json"
+log_format = "pretty"
+cors_allowed_origins = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:3000",
+]
+
+[cache]
+dir = "./.cache/s3nav"
+index_max_entries = 50000
+index_ttl_secs = 60
+thumbnail_cache_max_mb = 512
+remux_cache_max_mb = 2048
+remux_session_ttl_secs = 600
+stream_chunk_bytes = 2097152
+stream_prefetch_chunks = 3
+stream_cache_max_mb = 128
+
+[media]
+max_image_thumb_bytes = 67108864
+ffmpeg_max_concurrency = 2
+ffmpeg_path = "ffmpeg"
+ffprobe_path = "ffprobe"
+transcode_enabled = false
+
+[security]
+permissions_ttl_secs = 300
+allow_private_endpoints = true
+allow_metadata_ip = false
+
+# --- Example Profile 1: Local MinIO / Self-Hosted S3-Compatible ---------------
+[[profiles]]
+id = "local-minio"
+name = "Local MinIO (Dev)"
+endpoint_url = "http://127.0.0.1:9000"
+region = "us-east-1"
+anonymous = false
+access_key_id = "minioadmin"
+secret_access_key = "minioadmin123"
+force_path_style = true
+request_checksum_calculation = "when_required"
+response_checksum_validation = "when_required"
+allow_insecure_tls = false
+connect_timeout_secs = 5
+read_timeout_secs = 30
+max_retries = 3
+presign_ttl_secs = 900
+# Optional scoping for restricted IAM/MinIO policies:
+# root_prefix = "media/"
+# default_bucket = "photos"
+
+# --- Example Profile 2: AWS S3 / Cloudflare R2 / Wasabi (Commented) -----------
+# [[profiles]]
+# id = "cloudflare-r2"
+# name = "Cloudflare R2 Media"
+# endpoint_url = "https://<account-id>.r2.cloudflarestorage.com"
+# region = "auto"
+# anonymous = false
+# access_key_id = "YOUR_R2_ACCESS_KEY_ID"
+# secret_access_key = "YOUR_R2_SECRET_ACCESS_KEY"
+# force_path_style = true
+# request_checksum_calculation = "when_required"
+# response_checksum_validation = "when_required"
+# connect_timeout_secs = 5
+# read_timeout_secs = 30
+# max_retries = 3
+# presign_ttl_secs = 900
+
+# --- Example Profile 3: Anonymous Public Bucket (Commented) -------------------
+# [[profiles]]
+# id = "public-bucket"
+# name = "Public Archive Bucket"
+# endpoint_url = "https://s3.us-east-1.amazonaws.com"
+# region = "us-east-1"
+# anonymous = true
+# force_path_style = false
+# default_bucket = "example-public-media"
+# request_checksum_calculation = "when_required"
+# response_checksum_validation = "when_required"

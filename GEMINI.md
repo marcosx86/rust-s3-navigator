@@ -36,14 +36,14 @@
 
 ## 3. MANDATORY: Git Commit at End of Every Prompt Execution
 
-**Hard Directive:** Whenever a prompt execution creates, modifies, or deletes any file in this repository (or in an attached UI sub-repository), you **MUST** stage those changes and create a descriptive git commit **before finishing your final response**.
+**Hard Directive:** Whenever a prompt execution creates, modifies, or deletes any file in this repository (or in the sibling UI repository `../rust-s3-navigator-ui`), you **MUST** stage those changes and create a descriptive git commit **before finishing your final response**.
 
 ### Commit Rules & Hygiene
 
 1. **One Logical Commit Per Prompt Round:**
    - Do not leave uncommitted changes in the working tree at the end of a prompt execution.
    - Stage only the files intended for the repository (`git add ...`) and verify nothing stray remains (`git status --short` must be clean before concluding).
-   - If the UI lives in a dedicated sub-repository (e.g., git submodule), commit inside the sub-repository first and then record any pointer update in the parent repository cleanly.
+   - When changes span both this repository and the sibling UI repository (`../rust-s3-navigator-ui`), commit changes in each affected repository with clean `git status --short` in both.
 2. **Conventional Commits Format:**
    - Use Conventional Commits headers:
      - `feat(<scope>): ...` — new features or capabilities
@@ -54,10 +54,10 @@
      - `chore(<scope>): ...` — build/tooling/maintenance updates
    - Common scopes in this repository: `s3`, `permissions`, `api`, `media`, `thumbnails`, `streaming`, `ui`, `player`, `config`, `telemetry`, `specs`, `agent`, `ci`.
 3. **Never Commit Secrets or Generated Artifacts:**
-   - Never commit `.env`, S3 credentials, access/secret keys, session tokens, or TLS private keys.
+   - Never commit `.env`, `config.toml` (only `.env.example` and `config.example.toml` are committed), `*.local.toml`, S3 credentials, access/secret keys, session tokens, or TLS private keys.
    - Never commit build outputs, caches, or dependency trees (`target/`, `node_modules/`, `dist/`, `.cache/`, thumbnail/media caches, or temporary test fixtures generated at runtime).
 4. **Keep `specs/` in Sync:**
-   - Include updated `SPEC.md`, `specs/*.md`, `.env.example`, code, and use-case tests together cleanly within their logical commit(s).
+   - Include updated `SPEC.md`, `specs/*.md`, `.env.example`, `config.example.toml`, code, and use-case tests together cleanly within their logical commit(s).
 
 ---
 
