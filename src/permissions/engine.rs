@@ -142,11 +142,23 @@ impl PermissionEngine {
             effective_prefix.clone(),
         );
 
-        if !force_refresh
-            && !include_write_probe
-            && effective_key.is_none()
-            && let Some(mut cached) = self.bucket_cache.get(&cache_key).await
-        {
+        if !force_refresh && !include_write_probe && effective_key.is_none() {
+            let mut cached = self
+                .bucket_cache
+                .try_get_with(cache_key.clone(), async {
+                    self.compute_bucket_permissions(
+                        profile,
+                        bucket,
+                        requested_prefix,
+                        effective_prefix.clone(),
+                        None,
+                        false,
+                    )
+                    .await
+                })
+                .await
+                .map_err(|err| clone_app_error(&err))?;
+
             self.apply_observed_denials(
                 profile,
                 bucket,
@@ -159,6 +171,32 @@ impl PermissionEngine {
             return Ok(cached);
         }
 
+        let report = self
+            .compute_bucket_permissions(
+                profile,
+                bucket,
+                requested_prefix,
+                effective_prefix,
+                effective_key.clone(),
+                include_write_probe,
+            )
+            .await?;
+
+        if effective_key.is_none() {
+            self.bucket_cache.insert(cache_key, report.clone()).await;
+        }
+        Ok(report)
+    }
+
+    async fn compute_bucket_permissions(
+        &self,
+        profile: &EffectiveProfile,
+        bucket: &str,
+        requested_prefix: Option<&str>,
+        effective_prefix: String,
+        effective_key: Option<String>,
+        include_write_probe: bool,
+    ) -> Result<BucketPermissionReport, AppError> {
         let client = self.s3.get_or_build(profile).await?;
         let mut caps = BTreeMap::new();
 
@@ -533,7 +571,7 @@ impl PermissionEngine {
             bucket: bucket.to_string(),
             prefix: requested_prefix.unwrap_or("").to_string(),
             effective_prefix,
-            key: effective_key.clone(),
+            key: effective_key,
             summary_badge,
             capabilities: caps,
             policy_evaluated,
@@ -542,9 +580,6 @@ impl PermissionEngine {
             evaluated_at: Utc::now(),
         };
 
-        if effective_key.is_none() {
-            self.bucket_cache.insert(cache_key, report.clone()).await;
-        }
         Ok(report)
     }
 
@@ -592,7 +627,7 @@ impl PermissionEngine {
                 profile,
                 bucket,
                 Some(&effective_prefix),
-                effective_key.as_deref(),
+                None,
                 false,
                 false,
             )
@@ -804,4 +839,18 @@ fn merge_probe_decision(
         return;
     }
     caps.insert(cap.as_str().to_string(), probe);
+}
+
+fn clone_app_error(err: &AppError) -> AppError {
+    let mut out = AppError::new(err.status, err.code, err.message.clone());
+    if let Some(ref action) = err.action {
+        out = out.with_action(action.clone());
+    }
+    if let Some(ref resource) = err.resource {
+        out = out.with_resource(resource.clone());
+    }
+    if let Some(ref details) = err.details {
+        out = out.with_details(details.clone());
+    }
+    out
 }

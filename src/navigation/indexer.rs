@@ -279,6 +279,24 @@ impl NavigationService {
         }
     }
 
+    pub async fn get_cached_snapshot(
+        &self,
+        profile: &EffectiveProfile,
+        bucket: &str,
+        effective_prefix: &str,
+    ) -> Option<Arc<PrefixSnapshot>> {
+        let key = (
+            profile.stored.id.clone(),
+            profile.revision,
+            bucket.to_string(),
+            effective_prefix.to_string(),
+        );
+        match self.prefix_cache.get(&key).await {
+            Some(PrefixCacheEntry::Indexed(snapshot)) => Some(snapshot),
+            _ => None,
+        }
+    }
+
     pub async fn invalidate_prefix(
         &self,
         profile: &EffectiveProfile,

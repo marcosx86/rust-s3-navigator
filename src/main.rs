@@ -97,6 +97,13 @@ async fn main() -> ExitCode {
 
     let listen_addr = global.server.listen_addr;
     let state = AppState::from_loaded(loaded);
+    if let Err(err) = state.media.range_proxy().ensure_started().await {
+        tracing::error!(
+            error = %err.message,
+            "Failed to start internal loopback Range proxy"
+        );
+        return ExitCode::from(1);
+    }
     let app = build_app(state);
 
     let listener = match TcpListener::bind(listen_addr).await {

@@ -445,6 +445,469 @@
         }
       }
     },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/folder-cover": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Resolve up to 4 image/video items for rendering a classic Google Picasa 2x2 folder collage cover (`?prefix=...`).",
+        "operationId": "get_folder_cover",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prefix",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 4 media cover thumbnails under prefix",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderCoverResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/metadata": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Extract structured media dimensions, video probe info, and camera EXIF metadata (`?key=...&include_gps=...`).",
+        "operationId": "get_media_metadata",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_gps",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Structured image/video metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaMetadataResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Metadata unchanged (If-None-Match matched)"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/preview": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Stream full-resolution image or audio preview inline with ETag caching, Range support, and SVG sandboxing (`?key=...`).",
+        "operationId": "preview_media",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Inline media preview stream"
+          },
+          "206": {
+            "description": "Partial inline media preview stream"
+          },
+          "304": {
+            "description": "Preview unchanged"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Requested byte range not satisfiable"
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/storyboard.jpg": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Generate or retrieve tiled JPEG hover timeline storyboard sprite (`?key=...`).",
+        "operationId": "get_storyboard_jpg",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JPEG tiled storyboard sprite sheet"
+          },
+          "304": {
+            "description": "Storyboard JPEG unchanged"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Object is not a supported video",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/storyboard.vtt": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Generate or retrieve WebVTT hover timeline storyboard cue sheet (`?key=...`).",
+        "operationId": "get_storyboard_vtt",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebVTT storyboard cue sheet with #xywh= sprite coordinates"
+          },
+          "304": {
+            "description": "Storyboard VTT unchanged"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Object is not a supported video",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/thumbnail": {
+      "get": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Generate or retrieve a cached WebP/JPEG thumbnail (with EXIF orientation baked) for an image or video (`?key=...&size=sm|md|lg`).",
+        "operationId": "get_media_thumbnail",
+        "parameters": [
+          {
+            "name": "profile_id",
+            "in": "path",
+            "description": "Profile identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "path",
+            "description": "Bucket name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ThumbSize"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Generated or cached media thumbnail (image/webp, image/jpeg, or sandboxed SVG)"
+          },
+          "304": {
+            "description": "Thumbnail unchanged (If-None-Match matched)"
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Image exceeds max_image_thumb_bytes ceiling",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Media type unsupported for thumbnails",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profiles/{profile_id}/buckets/{bucket}/multipart/initiate": {
       "post": {
         "tags": [
@@ -2741,6 +3204,130 @@
           }
         }
       },
+      "ExifMetadata": {
+        "type": "object",
+        "description": "Structured photographic EXIF summary extracted from image headers.\n\nGPS coordinates are omitted unless explicitly requested via `include_gps=true`.",
+        "properties": {
+          "aperture": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "camera_make": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "camera_model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "focal_length_mm": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "gps_latitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "gps_longitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "iso": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "lens_model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shutter_speed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "taken_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "FolderCoverItem": {
+        "type": "object",
+        "description": "Single media cover entry used in classic 2x2 Picasa folder collages.",
+        "required": [
+          "key",
+          "media_kind",
+          "thumbnail_url"
+        ],
+        "properties": {
+          "etag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "media_kind": {
+            "$ref": "#/components/schemas/MediaKind"
+          },
+          "thumbnail_url": {
+            "type": "string"
+          }
+        }
+      },
+      "FolderCoverResponse": {
+        "type": "object",
+        "description": "Response returned by `GET .../media/folder-cover`.",
+        "required": [
+          "bucket",
+          "prefix",
+          "effective_prefix",
+          "items"
+        ],
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "effective_prefix": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FolderCoverItem"
+            }
+          },
+          "prefix": {
+            "type": "string"
+          }
+        }
+      },
       "HealthResponse": {
         "type": "object",
         "description": "Response returned by `GET /healthz`.",
@@ -2778,6 +3365,92 @@
           "audio",
           "other"
         ]
+      },
+      "MediaMetadataResponse": {
+        "type": "object",
+        "description": "Response payload returned by `GET .../media/metadata`.",
+        "required": [
+          "bucket",
+          "key",
+          "media_kind",
+          "size",
+          "content_type"
+        ],
+        "properties": {
+          "bucket": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "etag": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exif": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExifMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "key": {
+            "type": "string"
+          },
+          "media_kind": {
+            "$ref": "#/components/schemas/MediaKind"
+          },
+          "orientation": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "video": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VideoMetadataSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0
+          }
+        }
       },
       "MoveObjectRequest": {
         "type": "object",
@@ -3720,6 +4393,15 @@
           }
         }
       },
+      "ThumbSize": {
+        "type": "string",
+        "description": "Discrete thumbnail bounding-box size buckets (`specs/04` Section 3).",
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ]
+      },
       "UpdateProfileRequest": {
         "type": "object",
         "description": "Payload for updating an existing profile (`PUT /api/v1/profiles/{profile_id}`).\n\nOmitting `secret_access_key` (`None`) preserves the stored secret; passing `Some(\"\")` clears it.",
@@ -3856,6 +4538,52 @@
             ]
           }
         }
+      },
+      "VideoMetadataSummary": {
+        "type": "object",
+        "description": "Condensed `ffprobe` stream summary returned on `/media/metadata` for videos.",
+        "properties": {
+          "audio_codec": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bitrate_bps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
+          "duration_secs": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "format_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fps": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "video_codec": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       }
     }
   },
@@ -3875,6 +4603,10 @@
     {
       "name": "navigation",
       "description": "Bucket/prefix navigation, Google Picasa pagination, and permission-gated object operations"
+    },
+    {
+      "name": "media",
+      "description": "Media gallery thumbnails, EXIF inspection, storyboards, and folder covers"
     }
   ]
 }

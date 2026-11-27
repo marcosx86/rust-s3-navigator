@@ -182,6 +182,30 @@ impl AppError {
         Self::new(StatusCode::BAD_GATEWAY, ErrorCode::S3Unreachable, message)
     }
 
+    pub fn media_unsupported(message: impl Into<String>) -> Self {
+        Self::new(
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            ErrorCode::MediaUnsupported,
+            message,
+        )
+    }
+
+    pub fn media_too_large(message: impl Into<String>) -> Self {
+        Self::new(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            ErrorCode::MediaTooLarge,
+            message,
+        )
+    }
+
+    pub fn ffmpeg_unavailable(message: impl Into<String>) -> Self {
+        Self::new(
+            StatusCode::SERVICE_UNAVAILABLE,
+            ErrorCode::FfmpegUnavailable,
+            message,
+        )
+    }
+
     pub fn internal(message: impl Into<String>) -> Self {
         Self::new(
             StatusCode::INTERNAL_SERVER_ERROR,

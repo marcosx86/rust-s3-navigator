@@ -12,6 +12,10 @@ use crate::config::{
     ProfileResponse, ProfileSource, ProfileTestResult, UpdateProfileRequest,
 };
 use crate::error::{AppError, ErrorBody, ErrorCode, ErrorEnvelope};
+use crate::media::{
+    ExifMetadata, FolderCoverItem, FolderCoverResponse, MediaMetadataResponse, ThumbSize,
+    VideoMetadataSummary,
+};
 use crate::navigation::{
     BatchDeleteError, BreadcrumbItem, BucketEntry, BucketListResponse, CompletedPartInput,
     CopyObjectRequest, CreateFolderRequest, CreateFolderResponse, DeleteBatchRequest,
@@ -39,7 +43,8 @@ use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse
         (name = "system", description = "Health, readiness, and runtime capabilities"),
         (name = "profiles", description = "S3 connection profiles and atomic config.toml persistence"),
         (name = "permissions", description = "Multi-layer S3 permission evaluation, policy, and ACL inspection"),
-        (name = "navigation", description = "Bucket/prefix navigation, Google Picasa pagination, and permission-gated object operations")
+        (name = "navigation", description = "Bucket/prefix navigation, Google Picasa pagination, and permission-gated object operations"),
+        (name = "media", description = "Media gallery thumbnails, EXIF inspection, storyboards, and folder covers")
     ),
     components(schemas(
         ErrorCode,
@@ -101,7 +106,13 @@ use crate::telemetry::{HealthResponse, ReadyResponse, SystemCapabilitiesResponse
         ObjectTagsPayload,
         PresignMethod,
         PresignRequest,
-        PresignResponse
+        PresignResponse,
+        ThumbSize,
+        ExifMetadata,
+        VideoMetadataSummary,
+        MediaMetadataResponse,
+        FolderCoverItem,
+        FolderCoverResponse
     ))
 )]
 pub struct ApiDoc;
@@ -297,6 +308,12 @@ pub fn openapi_router() -> OpenApiRouter<AppState> {
             crate::navigation::routes::put_object_tags
         ))
         .routes(routes!(crate::navigation::routes::presign_object))
+        .routes(routes!(crate::media::routes::get_media_thumbnail))
+        .routes(routes!(crate::media::routes::get_media_metadata))
+        .routes(routes!(crate::media::routes::get_folder_cover))
+        .routes(routes!(crate::media::routes::get_storyboard_vtt))
+        .routes(routes!(crate::media::routes::get_storyboard_jpg))
+        .routes(routes!(crate::media::routes::preview_media))
 }
 
 /// Generates the formatted OpenAPI 3.1 JSON string without booting the server.

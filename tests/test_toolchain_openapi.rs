@@ -58,6 +58,12 @@ fn test_openapi_export_contract() {
         "/api/v1/profiles/{profile_id}/buckets/{bucket}/objects/delete-batch",
         "/api/v1/profiles/{profile_id}/buckets/{bucket}/object/tags",
         "/api/v1/profiles/{profile_id}/buckets/{bucket}/object/presign",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/thumbnail",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/metadata",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/folder-cover",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/storyboard.vtt",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/storyboard.jpg",
+        "/api/v1/profiles/{profile_id}/buckets/{bucket}/media/preview",
     ] {
         assert!(
             paths.contains_key(expected),
