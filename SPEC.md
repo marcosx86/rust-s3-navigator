@@ -130,3 +130,15 @@ All JSON endpoints share `/api/v1` (except Kubernetes/container probes `/healthz
   - `pnpm test` (Vitest unit & component suite)
   - `pnpm run build`
   - `pnpm run test:e2e` (Playwright browser tests when UI/player flows change)
+
+## 7. CI/CD & Container Publishing
+
+- **Workflow:** `.github/workflows/ci.yml`
+- **Triggers:**
+  - `workflow_dispatch` (manual dispatch)
+  - `push` to `main`
+  - `schedule` (`0 3 * * *` UTC daily security rebuild)
+- **Pipeline:**
+  1. `check`: Runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test`.
+  2. `audit`: Runs `rustsec/audit-check` against `Cargo.lock`.
+  3. `docker`: Builds `Dockerfile` and pushes to `ghcr.io/<owner>/<repo>` (`latest` and `sha-*` tags), using `no-cache` and `pull: true` on scheduled runs to pick up base image and OS security updates.
